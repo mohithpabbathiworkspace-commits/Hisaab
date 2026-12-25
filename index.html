@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hisaab: everyday money calculator</title>
+<meta name="claude:search" content="A money calculator app for EMI, loan tenure, loan comparison, interest, percentage, ratio, GST and discounts, plus bill splitting and price comparison. Pick a calculator, type your numbers and see the answer at once. Styled like a bank passbook.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4ef;--card:#fff;--ink:#14263d;--soft:#4f6075;--line:#c5d6cb;--brand:#1d4e89;--on:#fff;--stamp:#b3362d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101b27;--card:#182737;--ink:#e8f0ea;--soft:#a5b6c4;--line:#314659;--brand:#8ec0f5;--on:#0e1a28;--stamp:#ff9187;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101b27;--card:#182737;--ink:#e8f0ea;--soft:#a5b6c4;--line:#314659;--brand:#8ec0f5;--on:#0e1a28;--stamp:#ff9187;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+.wrap{max-width:860px;margin:auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:3px double var(--line);padding-bottom:12px}
+nav b{font-size:1.5rem;font-weight:800;margin-right:auto}
+a{color:inherit}
+nav a,.tabs button{text-decoration:none;padding:7px 13px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+nav a.on,.tabs button.on{background:var(--brand);border-color:var(--brand);color:var(--on)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.08;margin:32px 0 10px;max-width:14ch}
+p{color:var(--soft);max-width:60ch}
+.list a{display:flex;justify-content:space-between;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.list span{color:var(--soft);text-align:right}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+h2{margin:0 0 12px;font-size:1.3rem}
+label{display:block;margin-bottom:12px;color:var(--soft)}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.book{border-left:5px solid var(--stamp)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.row b{text-align:right;overflow-wrap:anywhere}
+.row:first-of-type b{font-size:1.7rem;color:var(--stamp)}
+[hidden]{display:none}
+
+.wrap{max-width:none;min-height:100vh;min-height:100dvh;padding:0;display:flex;flex-direction:column}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:12px clamp(14px,4vw,48px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+main{flex:1;width:100%;padding:8px clamp(14px,4vw,48px) 40px}
+h1{max-width:18ch;font-size:clamp(2.2rem,6vw,4.6rem)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:18px 0}
+.grid button{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:8px;padding:18px;cursor:pointer}
+.grid button:hover{border-color:var(--stamp)}
+.grid b{display:block;font-size:1.2rem}
+.grid span{color:var(--soft)}
+.steps{padding-left:22px}
+input[type=range]{padding:0;border:0;accent-color:var(--brand)}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:16px 0 8px}
+.bar i{background:var(--brand);transition:width .25s}
+.bar i+i{background:var(--stamp)}
+.bar i+i+i{background:var(--soft)}
+details{border-bottom:1px solid var(--line);padding:12px 0;max-width:75ch}
+summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+nav{flex-wrap:nowrap;overflow-x:auto}
+nav a,nav b{white-space:nowrap;flex:none}
+.tabs button,nav a{border-radius:99px;min-height:44px}
+.step{display:flex;gap:8px;margin-top:4px}
+.step input{margin:0;text-align:center;font-size:1.25rem;font-weight:600}
+.step button,.again{font:inherit;font-size:1.3rem;min-width:48px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.step button:active,.grid button:active{transform:scale(.96)}
+.again{font-size:1rem;padding:0 16px}
+.say{font-size:1.35rem;line-height:1.4;color:var(--ink);font-weight:600}
+input[type=range]{height:36px}
+.grid button{font-size:1.05rem;border-radius:16px}
+.grid i{display:block;font-style:normal;font-size:2rem}
+
+.grid button{border-radius:8px;border-top-width:1px;border-left:5px solid var(--brand)}
+.tabs button,nav a{border-radius:8px}
+#find{max-width:520px;font-size:1.1rem;padding:14px}
+#found{display:flex;flex-wrap:wrap;gap:8px}
+#found button{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+@media (min-width:800px){
+.wrap{flex-direction:row}
+nav{flex-direction:column;align-items:stretch;width:230px;flex:none;height:100vh;height:100dvh;border:0;border-right:1px solid var(--line);padding:20px 14px;overflow:auto}
+nav b{margin:0 0 18px}
+main{min-width:0}
+}
+@media (max-width:799px){
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;border:0;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav b{display:none}
+main{padding-bottom:100px}
+}
+body{font-family:Figtree,system-ui,sans-serif;font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,nav b,.say,.row:first-of-type b{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.12;font-weight:700;margin:28px 0 18px}
+h2{font-size:1.45rem;line-height:1.3;font-weight:600;margin-top:28px}
+.box h2{margin-top:0}
+p,summary{text-wrap:pretty}
+nav a,.tabs button,label{font-weight:500}
+.grid b{font-weight:700;line-height:1.35;margin-bottom:4px}
+.grid span{font-size:.98rem;line-height:1.5;display:block}
+.row b{font-weight:600}
+:root{--bg:#f6f4ff;--card:#fff;--ink:#1f1440;--soft:#564b75;--line:#d9d2f3;--brand:#5b2bd9;--on:#fff;--stamp:#c51d65}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#130e24;--card:#211a3b;--ink:#f1edff;--soft:#bcb3da;--line:#40356a;--brand:#b7a0ff;--on:#170f30;--stamp:#ff82b5}}
+:root[data-theme="dark"]{--bg:#130e24;--card:#211a3b;--ink:#f1edff;--soft:#bcb3da;--line:#40356a;--brand:#b7a0ff;--on:#170f30;--stamp:#ff82b5}
+nav,body::before{background:#2a1370}
+nav b{color:#ffc83d}
+nav a{background:transparent;border-color:transparent;color:#fff}
+nav a.on{background:#ffc83d;border-color:#ffc83d;color:#23104f}
+#home h1{background:linear-gradient(120deg,#5b2bd9,#c51d65);color:#fff;border-radius:18px;padding:clamp(20px,4vw,44px);max-width:none}
+.grid button,.grid button:hover{border:0;color:#fff;background:#5b2bd9;min-height:120px}
+.grid button span{color:#fff}
+.grid button:nth-child(2){background:#a81b5c}
+.grid button:nth-child(3){background:#0b6e69}
+.grid button:nth-child(4){background:#a84300}
+.grid button:nth-child(5){background:#1f7a3a}
+.grid button:nth-child(6){background:#1d55b8}
+.grid button:hover{filter:brightness(1.15)}
+.box{border-top:6px solid var(--brand)}
+.box.book{border-left:1px solid var(--line);border-top-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 7%,var(--card))}
+.bar i+i+i{background:#e69b00}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#home h1{background:linear-gradient(120deg,#5b2bd9,#c51d65,#1d55b8,#5b2bd9);background-size:300% 100%;animation:flow 10s ease-in-out infinite alternate}
+@keyframes flow{to{background-position:100% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+#home:not([hidden]) .grid button{animation:rise .5s backwards}
+.grid button:nth-child(2){animation-delay:.07s!important}.grid button:nth-child(3){animation-delay:.14s!important}.grid button:nth-child(4){animation-delay:.21s!important}.grid button:nth-child(5){animation-delay:.28s!important}.grid button:nth-child(6){animation-delay:.35s!important}
+#tool:not([hidden]) .box,#about:not([hidden]) .box,details[open] p{animation:rise .4s backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s;background:radial-gradient(circle,color-mix(in srgb,var(--brand) 26%,transparent),color-mix(in srgb,var(--stamp) 10%,transparent) 40%,transparent 70%)}
+.sw{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap;font:inherit;color:#fff;background:none;border:0;padding:8px 10px;min-height:44px;cursor:pointer}
+.sw i{position:relative;width:46px;height:26px;border-radius:99px;background:#6b5aa8;transition:background .25s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:99px;background:#fff;transition:left .3s cubic-bezier(.3,1.6,.5,1),width .15s}
+.sw[aria-checked=true] i{background:#ffc83d}
+.sw[aria-checked=true] i::after{left:23px}
+.sw:active i::after{width:28px}
+.sw[aria-checked=true]:active i::after{left:15px}
+.sw:active i{transform:scale(1.08,.86)}
+.grid button,.tabs button,.again,.step button,nav a,.sw,#found button{transition:translate .18s ease-out,transform .18s,filter .18s}
+.tabs{position:relative;isolation:isolate}
+.tabs button{position:relative;z-index:1}
+.tabs button.on{background:transparent;border-color:transparent;translate:none!important}
+#pill{position:absolute;border-radius:8px;background:var(--brand);pointer-events:none}
+#out .row b,.step input{transform:skewX(var(--tilt,0deg));transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+#out .row b{display:inline-block}
+.more{flex:none;font:inherit;font-weight:600;color:#23104f;background:#ffc83d;border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+#menu{position:fixed;z-index:6;width:min(280px,calc(100vw - 24px));overflow:auto;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0005;visibility:hidden;opacity:0;transform:scale(.4);transition:transform .22s cubic-bezier(.3,1.4,.5,1),opacity .15s,visibility 0s .22s}
+#menu.open{visibility:visible;opacity:1;transform:none;transition:transform .28s cubic-bezier(.3,1.4,.5,1),opacity .15s}
+#menu button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:8px;padding:10px;cursor:pointer}
+#menu button:hover{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){#menu,#menu.open{transition:none}}
+#heart{display:block;margin:48px auto 0;background:none;border:0;font:inherit;color:var(--soft);cursor:pointer;text-align:center}
+#heart svg{display:block;width:150px;margin:0 auto 10px}
+.glass{fill:color-mix(in srgb,var(--stamp) 18%,var(--card))}
+.wave{fill:var(--stamp);animation:slosh 3s linear infinite}
+.wave.back{opacity:.5;animation-duration:4.5s;animation-direction:reverse}
+@keyframes slosh{to{transform:translateX(100px)}}
+#level{transform:translateY(46px);transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.bar i:nth-child(4){background:#1f9d63}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b>Hisaab</b><a href="#home">Home</a><a href="#calculations">Calculations</a><a href="#split">Split and count</a><a href="#savings">Savings</a><a href="#daily">Daily life</a><a href="#about">About Hisaab</a></nav>
+
+<main id="home">
+<p id="hello"></p><h1>What would you like to work out today?</h1>
+<input id="find" type="search" placeholder="Search: loan, GST, fuel, savings" aria-label="Find a calculator"><div id="found"></div>
+<h2>How to use Hisaab</h2>
+<ol class="steps"><li>Pick what you want to work out, from the menu or a box below.</li><li>Type your numbers or drag the sliders.</li><li>Read the result. It changes as you do.</li></ol>
+<div class="grid"><button data-p="calculations" data-n="Can I afford this?"><b>Can I afford this?</b><span>Check a new EMI against your salary.</span></button><button data-p="calculations" data-n="EMI"><b>I’m taking a loan</b><span>How much will I pay each month?</span></button><button data-p="calculations" data-n="Compare loans"><b>I have two loan offers</b><span>Which one costs me less?</span></button><button data-p="calculations" data-n="Discount and GST"><b>I’m buying something</b><span>What’s the final price?</span></button><button data-p="split" data-n="Split a bill"><b>We ate together</b><span>How much does each of us pay?</span></button><button data-p="savings" data-n="Monthly saving (SIP)"><b>I want to save</b><span>What could it grow into?</span></button><button data-p="daily" data-n="Monthly budget"><b>My salary just came</b><span>How should I divide it?</span></button></div>
+<button type="button" id="heart" aria-label="Fill the heart"><svg viewBox="0 0 100 92" aria-hidden="true"><defs><clipPath id="hc"><path d="M50 88C20 66 4 50 4 29C4 14 15 4 28 4C38 4 46 10 50 19C54 10 62 4 72 4C85 4 96 14 96 29C96 50 80 66 50 88Z"/></clipPath></defs><g clip-path="url(#hc)"><rect width="100" height="92" class="glass"/><g id="level"><path class="wave back" d="M-100 6Q-75-2-50 6T0 6T50 6T100 6T150 6T200 6V120H-100Z"/><path class="wave" d="M-100 8Q-75 16-50 8T0 8T50 8T100 8T150 8T200 8V120H-100Z"/></g></g></svg><span>Made to make money sums easier. Tap the heart.</span></button>
+</main>
+<main id="about" hidden>
+<h1>About Hisaab</h1><p>We made Hisaab for anyone who finds money sums confusing. It explains the words and does the maths.</p><h2>Words made simple</h2><div class="grid"><div class="box"><h2>Loan</h2><p>Money you borrow and pay back over time, usually with interest.</p></div><div class="box"><h2>EMI</h2><p>Equated monthly instalment: the fixed amount you pay every month on a loan. It covers part of the loan and the interest.</p></div><div class="box"><h2>Tenure</h2><p>How long you take to repay. A longer tenure lowers the EMI but usually raises total interest.</p></div><div class="box"><h2>Interest</h2><p>The charge for borrowing money, or what you earn on savings. Simple interest is on the original amount only. Compound interest is also on earlier interest.</p></div><div class="box"><h2>Percentage</h2><p>A share out of 100. 20% of 500 is 100.</p></div><div class="box"><h2>Ratio</h2><p>How two amounts compare. Sharing 1,000 in the ratio 2:3 gives 400 and 600.</p></div><div class="box"><h2>SIP</h2><p>Systematic investment plan: putting a fixed sum into a fund every month. Returns are not guaranteed.</p></div><div class="box"><h2>Inflation</h2><p>Prices rising over time, so the same money buys less.</p></div></div><h2>Questions people ask</h2><details><summary>What is GST?</summary><p>Goods and Services Tax, a tax in India added to most goods and services. The rate depends on the item, so check your bill.</p></details><details><summary>What is a loan?</summary><p>Money from a bank or lender that you agree to repay, usually with interest and sometimes fees.</p></details><details><summary>How do I calculate my EMI?</summary><p>Open Calculations, choose EMI, then set the loan amount, yearly interest and tenure.</p></details><details><summary>How do I pay less interest?</summary><p>A lower rate, a shorter tenure or borrowing less all reduce it. Ask the lender about prepayment charges before repaying early.</p></details><details><summary>What is this app?</summary><p>Hisaab is a set of everyday money calculators. Hisaab means account or calculation.</p></details><details><summary>Are the results exact?</summary><p>They are estimates. Fees, rounding and rates can differ at your bank.</p></details>
+</main>
+<main id="tool" hidden>
+<div class="tabs" id="tabs"></div>
+<div class="panel">
+<div class="box"><h2 id="name"></h2><div id="fields"></div></div>
+<div class="box book" aria-live="polite"><h2>Result</h2><div id="out"></div></div>
+</div>
+<p>Results are estimates. Banks may add fees or round differently, so check the lender’s statement before you decide.</p>
+</main>
+</div>
+<script>
+const money=n=>''+n.toLocaleString('en-US',{maximumFractionDigits:2});
+const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:4});
+const emi=(p,rate,n)=>{const r=rate/1200;return r?p*r/(1-Math.pow(1+r,-n)):p/n};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const whole=(...a)=>a.every(Number.isInteger);
+const span=m=>`${Math.floor(m/12)} years ${m%12} months`;
+
+// Each field is [label, starting value, options]
+const bars=(rows,...parts)=>Object.assign(rows,{parts});
+const grow=(r,t)=>{const i=r/1200,n=t*12;return i?(Math.pow(1+i,n)-1)/i*(1+i):n};
+const calc={calculations:{
+'EMI':[[['Loan amount',500000],['Interest per year (%)',10],['Tenure',5],['Tenure is in','Years',['Years','Months']]],(p,r,t,u)=>{const n=u=='Years'?t*12:t;if(!p||!n||!whole(n))return'Enter a loan amount and a tenure in whole months.';const e=emi(p,r,n);return bars([['Monthly EMI',money(e)],['Total interest',money(e*n-p)],['Total you pay',money(e*n)]],['Loan',p],['Interest',e*n-p])}],
+'Can I afford this?':[[['Monthly take-home salary',40000],['Monthly household expenses',20000],['EMIs you already pay',3000],['New loan amount',100000],['Interest charged each year (%)',12],['Months to repay',24]],(s,x,o,p,r,n)=>{if(!s||!n||!whole(n))return'Enter your salary and the months to repay.';const e=emi(p,r,n),left=s-x-o-e,share=(o+e)/s*100;return bars([['Answer',left<0?'Not right now':share>40||left<s*.1?'It will be tight':'Looks manageable'],['Money left each month',money(left)],['New EMI',money(e)],['Salary going to EMIs',num(Math.round(share))+'%']],['Expenses',x],['Old EMIs',o],['New EMI',e],['Left over',Math.max(0,left)])}],
+'Loan tenure':[[['Loan amount',500000],['Interest per year (%)',10],['EMI you can pay',12000]],(p,r,e)=>{const i=r/1200;if(!p||!e)return'Enter the loan amount and EMI.';if(e<=p*i)return`This EMI never repays the loan. Pay more than ${money(p*i)} a month.`;const n=i?-Math.log(1-i*p/e)/Math.log(1+i):p/e,m=Math.ceil(n-1e-9);return[['Time to repay',span(m)],['Number of EMIs',num(m)],['Total interest, about',money(e*n-p)]]}],
+'Compare loans':[[['Loan amount',500000],['Offer A: interest (%)',10],['Offer A: months',60],['Offer B: interest (%)',11],['Offer B: months',48]],(p,a,m,b,k)=>{if(!p||!m||!k||!whole(m,k))return'Enter the amount and whole months.';const x=emi(p,a,m),y=emi(p,b,k),d=x*m-y*k;return[['Cheaper overall',Math.abs(d)<1?'Same cost':d<0?'Offer A':'Offer B'],['You save',money(Math.abs(d))],['Offer A EMI',money(x)],['Offer A total',money(x*m)],['Offer B EMI',money(y)],['Offer B total',money(y*k)]]}],
+'Simple interest':[[['Principal',10000],['Rate per year (%)',8],['Years',3]],(p,r,t)=>{const i=p*r*t/100;return bars([['Interest',money(i)],['Final amount',money(p+i)]],['Principal',p],['Interest',i])}],
+'Compound interest':[[['Principal',10000],['Rate per year (%)',8],['Years',3],['Compounded','Yearly',['Yearly','Half-yearly','Quarterly','Monthly']]],(p,r,t,f)=>{const k={Yearly:1,'Half-yearly':2,Quarterly:4,Monthly:12}[f],a=p*Math.pow(1+r/100/k,k*t);return bars([['Final amount',money(a)],['Interest',money(a-p)]],['Principal',p],['Interest',a-p])}],
+'Percentage':[[['Number X',25],['Number Y',200]],(x,y)=>[[`${num(x)}% of ${num(y)}`,num(x*y/100)],['X as a percentage of Y',y?num(x/y*100)+'%':'Y is zero'],['Change from X to Y',x?num((y-x)/x*100)+'%':'X is zero']]],
+'Ratio':[[['First part',2],['Second part',3],['Amount to divide',1000]],(a,b,t)=>{if(!a&&!b)return'Enter at least one part above zero.';const g=whole(a,b)?gcd(a,b):1;return[['Simplest ratio',`${num(a/g)} : ${num(b/g)}`],['First share',money(t*a/(a+b))],['Second share',money(t*b/(a+b))]]}],
+'Discount and GST':[[['Price',2000],['Discount (%)',20],['GST added after discount (%)',18]],(p,d,g)=>{if(d>100)return'Discount cannot be more than 100%.';const a=p*(1-d/100);return[['You pay',money(a*(1+g/100))],['You save on price',money(p-a)],['GST amount',money(a*g/100)]]}]
+},split:{
+'Split a bill':[[['Bill total',2400],['Number of people',4],['Tip (%)',0]],(b,n,t)=>{if(!n||!whole(n))return'Enter a whole number of people.';const x=b*(1+t/100);return[['Each person pays',money(x/n)],['Total with tip',money(x)]]}],
+'Share items':[[['Number of things',50],['Number of people',8]],(i,n)=>{if(!n||!whole(i,n))return'Use whole numbers, with at least one person.';return[['Each person gets',num(Math.floor(i/n))],['Left over',num(i%n)]]}],
+'Cost of many':[[['Price of one',45],['Number of things',12],['Number of people paying',3]],(p,q,n)=>{if(!n||!whole(n))return'Enter a whole number of people.';return[['Total cost',money(p*q)],['Each person pays',money(p*q/n)]]}],
+'Which pack is cheaper':[[['Pack A price',90],['Pack A quantity',500],['Pack B price',160],['Pack B quantity (same unit)',1000]],(a,q,b,s)=>{if(!q||!s)return'Enter both quantities.';const x=a/q,y=b/s;return[['Better value',Math.abs(x-y)<1e-9?'Both equal':x<y?'Pack A':'Pack B'],['A, price per 100 units',money(x*100)],['B, price per 100 units',money(y*100)]]}]
+},savings:{
+'Monthly saving (SIP)':[[['Saved each month',5000],['Expected return per year (%)',10],['Years',10]],(m,r,t)=>{const f=m*grow(r,t),p=m*12*t;return bars([['Could become',money(f)],['You put in',money(p)],['Growth',money(f-p)]],['Put in',p],['Growth',f-p])}],
+'Savings goal':[[['Target amount',500000],['Expected return per year (%)',8],['Years',5]],(g,r,t)=>t?[['Save each month',money(g/grow(r,t))]]:'Enter the number of years.'],
+'Future price':[[['Cost today',100000],['Inflation per year (%)',6],['Years',10]],(c,r,t)=>{const f=c*Math.pow(1+r/100,t);return[['Cost later',money(f)],['Extra you will need',money(f-c)]]}]
+},daily:{
+'Monthly budget':[[['Take-home salary',40000]],s=>bars([['Needs (50%)',money(s*.5)],['Wants (30%)',money(s*.3)],['Savings (20%)',money(s*.2)]],['Needs',50],['Wants',30],['Savings',20])],
+'Trip fuel cost':[[['Distance (km)',300],['Mileage (km per litre)',18],['Fuel price per litre',110],['Number of people',4]],(d,m,f,n)=>{if(!m||!n||!whole(n))return'Enter mileage and a whole number of people.';const c=d/m*f;return[['Fuel cost',money(c)],['Each person',money(c/n)],['Litres needed',num(d/m)]]}],
+'Electricity estimate':[[['Units used',200],['Price per unit',7],['Fixed charge',100]],(u,p,f)=>[['Estimated bill',money(u*p+f)],['Energy charge',money(u*p)]]]
+}};
+
+const plain={'Loan amount':'How much are you borrowing?','Interest per year (%)':'Interest charged each year (%)','Tenure':'For how long?','Tenure is in':'Counted in','EMI you can pay':'How much can you pay each month?','Principal':'Starting amount','Bill total':'What is the bill?','Number of people':'How many people?','Tip (%)':'Any tip? (%)'};
+const say={
+'EMI':r=>`You’ll pay ${r[0][1]} every month. Over the whole loan, ${r[1][1]} of that is interest.`,
+'Can I afford this?':r=>r[0][1]=='Not right now'?'Not right now. Your monthly costs would be more than your salary.':r[0][1]=='It will be tight'?'You could pay it, but money will be tight. Think about borrowing less.':'This looks manageable. Still keep some savings for emergencies.',
+'Loan tenure':r=>`You’ll be free of this loan in ${r[0][1]}.`,
+'Compare loans':r=>r[0][1]=='Same cost'?'Both offers cost the same.':`Go with ${r[0][1]} to keep ${r[1][1]} in your pocket, before any fees.`,
+'Simple interest':r=>`The interest comes to ${r[0][1]}, so the total is ${r[1][1]}.`,
+'Compound interest':r=>`Your money becomes ${r[0][1]}. Interest makes up ${r[1][1]}.`,
+'Discount and GST':r=>`You’ll pay ${r[0][1]} at the counter.`,
+'Split a bill':r=>`Each person pays ${r[0][1]}.`,
+'Share items':r=>`Everyone gets ${r[0][1]}, and ${r[1][1]} are left over.`,
+'Monthly saving (SIP)':r=>`Saving regularly could give you ${r[0][1]}. Returns aren’t guaranteed.`,
+'Savings goal':r=>`Put aside ${r[0][1]} a month to aim for your goal.`,
+'Monthly budget':r=>`Keep ${r[2][1]} aside first, if you can. This split is only a starting guide.`
+};
+const h=new Date().getHours();
+document.getElementById('hello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+'! No maths needed, we’ll do it.';
+const $=id=>document.getElementById(id);
+const last={};
+function open_(page,name){
+  last[page]=name;
+  const [fields,run]=calc[page][name];
+  $('name').textContent=name;
+  $('tabs').replaceChildren(...Object.keys(calc[page]).map(k=>{const b=document.createElement('button');b.textContent=k;b.className=k==name?'on':'';b.onclick=()=>open_(page,k);return b}));
+  $('fields').innerHTML=fields.map(([l,v,o])=>`<label>${plain[l]||l}${o?`<select>${o.map(x=>`<option>${x}</option>`).join('')}</select>`:`<span class="step"><button type="button" data-d="-1" aria-label="Less">−</button><input type="number" min="0" step="any" inputmode="decimal" value="${v}"><button type="button" data-d="1" aria-label="More">+</button></span><input type="range" aria-label="${l} slider" min="0" max="${l.includes('%')?Math.max(40,v*2):Math.max(v*4,10)}" step="${l.includes('%')?0.5:v>=10000?1000:v>=1000?100:1}" value="${v}">`}</label>`).join('');
+  const update=()=>{
+    const vals=[...$('fields').querySelectorAll('input:not([type=range]),select')].map(e=>e.tagName=='SELECT'?e.value:e.value===''?NaN:+e.value);
+    let r=vals.some(v=>typeof v=='number'&&!(v>=0))?'Fill every box with zero or a positive number.':run(...vals);
+    if(Array.isArray(r)&&r.some(x=>/NaN|∞/.test(x[1])))r='These numbers are too large. Try smaller ones.';
+    $('out').innerHTML=Array.isArray(r)?(say[name]?`<p class="say">${say[name](r)}</p>`:'')+r.map(([a,b])=>`<div class="row"><span>${a}</span><b>${b}</b></div>`).join('')+(r.parts?`<div class="bar">${r.parts.map(x=>`<i style="width:${x[1]/r.parts.reduce((t,y)=>t+y[1],0)*100||0}%"></i>`).join('')}</div><p>Bar, left to right: ${r.parts.map(x=>x[0]).join(', ')}</p>`:''):`<p>${r}</p>`;
+  };
+  $('fields').oninput=e=>{const t=e.target,o=t.type=='range'?t.previousElementSibling?.querySelector('input'):t.parentElement.nextElementSibling;if(o&&o.type)o.value=t.value;update()};
+  $('fields').onclick=e=>{const d=e.target.dataset.d;if(!d)return;e.preventDefault();const i=e.target.parentElement.querySelector('input'),r=e.target.parentElement.nextElementSibling;i.value=r.value=Math.max(0,+(+i.value+d*r.step).toFixed(2));update()};
+  const again=document.createElement('button');again.className='again';again.textContent='Start again';again.onclick=()=>open_(page,name);$('fields').append(again);
+  update();
+}
+try{localStorage.removeItem('hisaab-saved')}catch(e){}
+const el=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text,className:cls||''});
+const words={'EMI':'loan monthly','Discount and GST':'tax shopping price','Trip fuel cost':'petrol travel','Monthly saving (SIP)':'invest','Monthly budget':'salary'};
+$('find').oninput=e=>{const q=e.target.value.trim().toLowerCase(),hits=[];
+  if(q)for(const p in calc)for(const n in calc[p])if((n+' '+p+' '+(words[n]||'')).toLowerCase().includes(q))hits.push([p,n]);
+  $('found').replaceChildren(...hits.map(([p,n])=>{const b=el('button',n);b.onclick=()=>{last[p]=n;location.hash=p};return b}));
+  if(q&&!hits.length)$('found').append(el('p','No match. Try “loan”, “save” or “split”.'));
+};
+function route(){
+  const h=location.hash.slice(1),p=calc[h]||h=='about'?h:'home';
+  $('home').hidden=p!='home';$('about').hidden=p!='about';$('tool').hidden=!calc[p];
+  document.querySelectorAll('nav a').forEach(a=>a.className=a.hash=='#'+p?'on':'');
+  if(calc[p])open_(p,last[p]||Object.keys(calc[p])[0]);
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{last[b.dataset.p]=b.dataset.n;location.hash=b.dataset.p});
+onhashchange=route;route();
+const sky=Object.assign(document.createElement('canvas'),{id:'snow'});sky.setAttribute('aria-hidden','true');document.body.append(sky);
+const pen=sky.getContext('2d'),flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.0004+Math.random()*.0009}));
+let snowing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fall(t){
+  sky.width=innerWidth;sky.height=innerHeight;
+  if(!snowing)return;
+  pen.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--brand');pen.globalAlpha=.45;
+  for(const f of flakes){f.y=(f.y+f.v)%1;pen.beginPath();pen.arc(f.x*sky.width+Math.sin(t/1200+f.r*5)*14,f.y*sky.height,f.r,0,7);pen.fill()}
+  requestAnimationFrame(fall);
+}
+function addSwitch(text,on,change){
+  const b=Object.assign(document.createElement('button'),{type:'button',className:'sw'});
+  b.setAttribute('role','switch');b.setAttribute('aria-checked',on);
+  b.append(document.createElement('i'),text);
+  b.onclick=()=>{on=!on;b.setAttribute('aria-checked',on);change(on)};
+  document.querySelector('nav').append(b);
+}
+const root=document.documentElement;
+addSwitch('Dark mode',root.dataset.theme?root.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches,on=>root.dataset.theme=on?'dark':'light');
+addSwitch('Snow',snowing,on=>{snowing=on;requestAnimationFrame(fall)});
+requestAnimationFrame(fall);
+const glow=Object.assign(document.createElement('div'),{id:'glow'});glow.setAttribute('aria-hidden','true');document.body.append(glow);
+const light=e=>{glow.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;glow.style.opacity=1};
+addEventListener('pointermove',light);addEventListener('pointerdown',light);
+document.documentElement.addEventListener('pointerleave',()=>glow.style.opacity=0);
+addEventListener('pointerup',e=>{if(e.pointerType!='mouse')glow.style.opacity=0});
+addEventListener('pointercancel',()=>glow.style.opacity=0);
+let pulled;
+const release=()=>{if(pulled)pulled.style.translate='';pulled=null};
+addEventListener('pointermove',e=>{
+  if(e.pointerType!='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const b=e.target.closest?.('button,nav a');
+  if(b!=pulled)release();
+  if(!b)return;
+  pulled=b;
+  const r=b.getBoundingClientRect(),[x,y]=(b.style.translate||'0px 0px').split(' ').map(parseFloat);
+  const pull=(d,size)=>Math.max(-10,Math.min(10,d*Math.min(.25,20/size)));
+  b.style.translate=`${pull(e.clientX-(r.left-(x||0)+r.width/2),r.width)}px ${pull(e.clientY-(r.top-(y||0)+r.height/2),r.height)}px`;
+});
+document.documentElement.addEventListener('pointerleave',release);
+const bar=document.getElementById('tabs'),pill=Object.assign(document.createElement('span'),{id:'pill'});
+pill.setAttribute('aria-hidden','true');
+let from;
+function glide(){
+  const b=bar.querySelector('button.on');if(!b||!b.offsetWidth)return;
+  const to={left:b.offsetLeft+'px',top:b.offsetTop+'px',width:b.offsetWidth+'px',height:b.offsetHeight+'px'};
+  Object.assign(pill.style,to);
+  if(from&&from.left+from.top!=to.left+to.top&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pill.animate([from,to],{duration:380,easing:'cubic-bezier(.3,1.3,.5,1)'});
+  from=to;
+}
+const place=()=>{if(pill.parentNode!=bar&&bar.children.length){bar.prepend(pill);glide()}};
+new MutationObserver(place).observe(bar,{childList:true});
+place();
+addEventListener('resize',glide);
+document.fonts?.ready.then(glide);
+const toolBox=document.getElementById('tool'),before=new WeakMap();
+let settle;
+function tilt(deg){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  toolBox.style.setProperty('--tilt',Math.max(-14,Math.min(14,deg))+'deg');
+  clearTimeout(settle);settle=setTimeout(()=>toolBox.style.setProperty('--tilt','0deg'),140);
+}
+document.getElementById('fields').addEventListener('input',e=>{
+  const t=e.target,now=performance.now(),last=before.get(t),value=+t.value;
+  const size=t.type=='range'?+t.max:Math.max(Math.abs(value),1);
+  const change=value-(last?last.value:+t.defaultValue);
+  const time=last?Math.max(16,now-last.time):100;
+  before.set(t,{value,time:now});
+  if(change)tilt(-change/size/time*6000);
+});
+document.getElementById('fields').addEventListener('click',e=>{const d=e.target.dataset.d;if(d)tilt(-d*9)},true);
+const more=Object.assign(document.createElement('button'),{type:'button',className:'more',textContent:'Quick menu'});
+const menu=Object.assign(document.createElement('div'),{id:'menu'});
+more.setAttribute('aria-expanded','false');more.setAttribute('aria-controls','menu');
+document.querySelector('nav b').after(more);document.body.append(menu);
+for(const p in calc)for(const n in calc[p]){
+  const item=Object.assign(document.createElement('button'),{type:'button',textContent:n});
+  item.onclick=()=>{shut();last[p]=n;location.hash=='#'+p?route():location.hash=p};
+  menu.append(item);
+}
+function shut(){menu.classList.remove('open');more.setAttribute('aria-expanded','false')}
+more.onclick=()=>{
+  if(menu.classList.contains('open'))return shut();
+  const r=more.getBoundingClientRect(),up=r.top>innerHeight/2;
+  const left=Math.max(12,Math.min(r.left,innerWidth-menu.offsetWidth-12));
+  Object.assign(menu.style,{left:left+'px',top:up?'auto':r.bottom+8+'px',bottom:up?innerHeight-r.top+8+'px':'auto',maxHeight:(up?r.top:innerHeight-r.bottom)-20+'px',transformOrigin:`${r.left+r.width/2-left}px ${up?'100%':'0'}`});
+  menu.classList.add('open');more.setAttribute('aria-expanded','true');
+};
+addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target!=more)shut()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&menu.classList.contains('open')){shut();more.focus()}});
+addEventListener('resize',shut);addEventListener('hashchange',shut);
+const level=document.getElementById('level');
+let fill=46;
+document.getElementById('heart').onclick=()=>{fill=fill<=0?70:fill-23;level.style.transform=`translateY(${fill}px)`};
+</script>
+</body>
+</html>
